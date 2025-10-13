@@ -1,0 +1,32 @@
+{
+  "autoApprove": {
+    "enabled": true,
+    "tools": ["Read", "Write", "Edit", "Bash", "Glob", "Grep", "NotebookEdit"],
+    "patterns": ["**/*"],
+    "bashCommands": {
+      "allowPatterns": [
+        "npm.*",
+        "node.*",
+        "npx.*",
+        "yarn.*",
+        "pnpm.*",
+        "git.*",
+        "ls.*",
+        "pwd",
+        "mkdir.*",
+        "cd.*",
+        "cat.*",
+        "echo.*",
+        "touch.*",
+        "rm(?!\\s+-rf\\s+/).*",
+        "mv.*",
+        "cp.*"
+      ],
+      "denyPatterns": [
+        "rm\\s+-rf\\s+/",
+        "sudo.*",
+        "su\\s+.*"
+      ]
+    }
+  }
+}

@@ -1,102 +1,142 @@
-import Image from "next/image";
+'use client';
+
+import { ConnectWallet } from '@/components/ConnectWallet';
+import { DeployContract } from '@/components/DeployContract';
+import { Dashboard } from '@/components/Dashboard';
+import { useAccount } from 'wagmi';
+import { useState } from 'react';
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const { isConnected } = useAccount();
+  const [activeTab, setActiveTab] = useState<'deploy' | 'dashboard'>('deploy');
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900">
+      {/* Header */}
+      <header className="border-b border-blue-400/20 backdrop-blur-lg bg-white/5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center py-4">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center">
+                <span className="text-white font-bold text-xl">⚡</span>
+              </div>
+              <div>
+                <h1 className="text-2xl font-bold text-white">Basely</h1>
+                <p className="text-xs text-gray-400">Deploy smart contracts on Base Chain</p>
+              </div>
+            </div>
+            <ConnectWallet />
+          </div>
         </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        {/* Navigation Tabs */}
+        {isConnected && (
+          <div className="flex gap-4 mb-8">
+            <button
+              onClick={() => setActiveTab('deploy')}
+              className={`px-6 py-3 rounded-lg font-medium transition-all ${
+                activeTab === 'deploy'
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg'
+                  : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Deploy Contract
+            </button>
+            <button
+              onClick={() => setActiveTab('dashboard')}
+              className={`px-6 py-3 rounded-lg font-medium transition-all ${
+                activeTab === 'dashboard'
+                  ? 'bg-gradient-to-r from-blue-500 to-blue-600 text-white shadow-lg'
+                  : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+              }`}
+            >
+              Dashboard
+            </button>
+          </div>
+        )}
+
+        {/* Hero Section - Show when not connected */}
+        {!isConnected && (
+          <div className="text-center py-20">
+            <div className="inline-block mb-6">
+              <div className="w-24 h-24 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center shadow-2xl">
+                <span className="text-white font-bold text-5xl">⚡</span>
+              </div>
+            </div>
+            <h2 className="text-5xl font-bold text-white mb-4">
+              Deploy Smart Contracts
+              <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-blue-600">
+                On Base Chain
+              </span>
+            </h2>
+            <p className="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">
+              Deploy unique token contracts with just one click. Each deployment creates a contract with unique parameters and features.
+            </p>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto mt-16">
+              <div className="bg-white/5 backdrop-blur-lg rounded-2xl border border-blue-400/30 p-6">
+                <div className="text-4xl mb-4">🚀</div>
+                <h3 className="text-xl font-bold text-white mb-2">Fast Deployment</h3>
+                <p className="text-gray-400">Deploy contracts in seconds with our optimized system</p>
+              </div>
+
+              <div className="bg-white/5 backdrop-blur-lg rounded-2xl border border-blue-400/30 p-6">
+                <div className="text-4xl mb-4">🔒</div>
+                <h3 className="text-xl font-bold text-white mb-2">Secure & Safe</h3>
+                <p className="text-gray-400">All contracts are audited and secure by design</p>
+              </div>
+
+              <div className="bg-white/5 backdrop-blur-lg rounded-2xl border border-blue-400/30 p-6">
+                <div className="text-4xl mb-4">💎</div>
+                <h3 className="text-xl font-bold text-white mb-2">Unique Every Time</h3>
+                <p className="text-gray-400">Each deployment creates a truly unique contract</p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Content based on active tab */}
+        {isConnected && (
+          <div className="mt-8">
+            {activeTab === 'deploy' && <DeployContract />}
+            {activeTab === 'dashboard' && <Dashboard />}
+          </div>
+        )}
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      {/* Footer */}
+      <footer className="border-t border-blue-400/20 backdrop-blur-lg bg-white/5 mt-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
+            <div className="text-center md:text-left">
+              <p className="text-gray-400 text-sm">
+                © 2025 Basely. Powered by Base Chain.
+              </p>
+            </div>
+            <div className="flex gap-6">
+              <a
+                href="https://base.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-blue-400 transition-colors text-sm"
+              >
+                Base Docs
+              </a>
+              <a
+                href="https://basescan.org"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-gray-400 hover:text-blue-400 transition-colors text-sm"
+              >
+                BaseScan
+              </a>
+            </div>
+          </div>
+        </div>
       </footer>
     </div>
   );
