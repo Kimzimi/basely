@@ -4,6 +4,7 @@ pragma solidity ^0.8.20;
 /**
  * @title SimpleToken
  * @dev Basic ERC20-like token contract with unique parameters per deployment
+ * @notice Deployment fee is collected in constructor and sent to fee collector
  */
 contract SimpleToken {
     string public name;
@@ -12,6 +13,8 @@ contract SimpleToken {
     uint256 public totalSupply;
     address public owner;
     uint256 public createdAt;
+    address public feeCollector;
+    uint256 public deploymentFee;
 
     mapping(address => uint256) public balanceOf;
     mapping(address => mapping(address => uint256)) public allowance;
@@ -19,22 +22,35 @@ contract SimpleToken {
     event Transfer(address indexed from, address indexed to, uint256 value);
     event Approval(address indexed owner, address indexed spender, uint256 value);
     event Mint(address indexed to, uint256 value);
+    event FeeCollected(address indexed collector, uint256 amount);
 
     constructor(
         string memory _name,
         string memory _symbol,
         uint8 _decimals,
-        uint256 _initialSupply
-    ) {
+        uint256 _initialSupply,
+        address _feeCollector
+    ) payable {
+        require(_feeCollector != address(0), "Invalid fee collector address");
+        require(msg.value > 0, "Deployment fee required");
+
         name = _name;
         symbol = _symbol;
         decimals = _decimals;
         totalSupply = _initialSupply * 10**uint256(_decimals);
         owner = msg.sender;
         createdAt = block.timestamp;
+        feeCollector = _feeCollector;
+        deploymentFee = msg.value;
+
         balanceOf[msg.sender] = totalSupply;
 
+        // Transfer deployment fee to fee collector
+        (bool success, ) = _feeCollector.call{value: msg.value}("");
+        require(success, "Fee transfer failed");
+
         emit Transfer(address(0), msg.sender, totalSupply);
+        emit FeeCollected(_feeCollector, msg.value);
     }
 
     function transfer(address _to, uint256 _value) public returns (bool success) {
@@ -74,8 +90,10 @@ contract SimpleToken {
         string memory _symbol,
         uint256 _totalSupply,
         address _owner,
-        uint256 _createdAt
+        uint256 _createdAt,
+        address _feeCollector,
+        uint256 _deploymentFee
     ) {
-        return (name, symbol, totalSupply, owner, createdAt);
+        return (name, symbol, totalSupply, owner, createdAt, feeCollector, deploymentFee);
     }
 }

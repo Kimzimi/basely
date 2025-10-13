@@ -28,34 +28,35 @@ export function DeployContract() {
     setTxHash('');
 
     try {
-      // สร้าง contract ที่ unique
-      const { template, params, uniqueId } = generateUniqueContract('simpleToken');
+      // ตรวจสอบว่ามี fee collector address
+      if (!FEE_CONFIG.collectorAddress) {
+        setError('Fee collector address not configured');
+        return;
+      }
+
+      // สร้าง contract ที่ unique พร้อม fee collector address
+      const { template, params, uniqueId } = generateUniqueContract(
+        'simpleToken',
+        FEE_CONFIG.collectorAddress
+      );
 
       console.log('Deploying contract with unique ID:', uniqueId);
       console.log('Parameters:', params);
+      console.log('Fee will be sent to:', FEE_CONFIG.collectorAddress);
 
-      // ส่งค่า fee ไปยังกระเป๋าผู้สร้าง
-      if (FEE_CONFIG.collectorAddress) {
-        const feeAmount = parseEther(FEE_CONFIG.deploymentFee);
+      const feeAmount = parseEther(FEE_CONFIG.deploymentFee);
 
-        const feeTx = await walletClient.sendTransaction({
-          to: FEE_CONFIG.collectorAddress,
-          value: feeAmount,
-        });
-
-        console.log('Fee payment tx:', feeTx);
-        await publicClient.waitForTransactionReceipt({ hash: feeTx });
-      }
-
-      // Deploy contract ด้วย viem
+      // Deploy contract พร้อมส่งค่า fee (ค่า fee จะถูกส่งไปยัง fee collector ใน constructor)
       const hash = await walletClient.deployContract({
         abi: template.abi,
         bytecode: template.bytecode as `0x${string}`,
         args: params,
+        value: feeAmount, // ส่งค่า fee มาพร้อมกับ deployment
       });
 
       setTxHash(hash);
       console.log('Contract deployment tx:', hash);
+      console.log('Fee amount:', FEE_CONFIG.deploymentFee, 'ETH');
 
       // รอ transaction receipt
       const receipt = await publicClient.waitForTransactionReceipt({ hash });
@@ -63,6 +64,7 @@ export function DeployContract() {
 
       console.log('Contract deployed successfully!');
       console.log('Contract address:', receipt.contractAddress);
+      console.log('Fee transferred to collector in constructor');
       console.log('Unique params used:', params);
 
     } catch (err) {
@@ -79,12 +81,19 @@ export function DeployContract() {
         <h2 className="text-2xl font-bold text-white mb-4">Deploy Smart Contract</h2>
         <p className="text-gray-300 mb-6">
           Deploy a unique token contract on Base. Each deployment creates a contract with unique parameters.
+          The deployment fee will be automatically transferred to the collector via smart contract.
         </p>
 
         <div className="mb-6 p-4 bg-blue-500/10 border border-blue-400/30 rounded-lg">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-gray-300">Deployment Fee:</span>
-            <span className="text-white font-mono">{FEE_CONFIG.deploymentFee} ETH</span>
+          <div className="space-y-2 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="text-gray-300">Deployment Fee:</span>
+              <span className="text-white font-mono">{FEE_CONFIG.deploymentFee} ETH</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-gray-400 text-xs">Fee auto-transfer via contract</span>
+              <span className="text-green-400 text-xs">✓ Built-in</span>
+            </div>
           </div>
         </div>
 

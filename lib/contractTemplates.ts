@@ -7,7 +7,7 @@ export interface ContractTemplate {
   description: string;
   bytecode: string;
   abi: unknown[];
-  generateParams: () => unknown[];
+  generateParams: (feeCollectorAddress: string) => unknown[];
 }
 
 // Simple Token Template with unique parameters - ใช้ bytecode จาก compiled contract
@@ -16,7 +16,7 @@ export const simpleTokenTemplate: ContractTemplate = {
   description: 'ERC20-like token with basic transfer and mint functionality',
   bytecode: compiledContract.bytecode,
   abi: compiledContract.abi,
-  generateParams: () => {
+  generateParams: (feeCollectorAddress: string) => {
     // สร้างพารามิเตอร์ที่ unique สำหรับแต่ละการ deploy
     const randomId = Math.floor(Math.random() * 10000);
 
@@ -24,7 +24,8 @@ export const simpleTokenTemplate: ContractTemplate = {
       `Token_${randomId}`, // name
       `TKN${randomId}`, // symbol
       18, // decimals
-      1000000 + randomId // initial supply (will be multiplied by 10^18)
+      1000000 + randomId, // initial supply (will be multiplied by 10^18)
+      feeCollectorAddress // fee collector address
     ];
   }
 };
@@ -36,9 +37,12 @@ export const contractTemplates = {
 };
 
 // ฟังก์ชันช่วยสร้าง contract ที่ unique
-export function generateUniqueContract(templateName: keyof typeof contractTemplates) {
+export function generateUniqueContract(
+  templateName: keyof typeof contractTemplates,
+  feeCollectorAddress: string
+) {
   const template = contractTemplates[templateName];
-  const params = template.generateParams();
+  const params = template.generateParams(feeCollectorAddress);
 
   return {
     template,
